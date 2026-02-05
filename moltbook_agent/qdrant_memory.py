@@ -6,12 +6,14 @@ import uuid
 
 class QdrantMemory:
     def __init__(self):
-        if not config.QDRANT_API_KEY:
-            raise ValueError("Qdrant API Key is missing in config.")
+        # Allow missing API key if we are running locally or if the user simply didn't provide one (QdrantClient handles this)
+        # if not config.QDRANT_API_KEY:
+        #     raise ValueError("Qdrant API Key is missing in config.")
         
         # Check if URL is placeholder or missing
         if not config.QDRANT_URL or "your-cluster-url" in config.QDRANT_URL:
-             print("Warning: QDRANT_URL is not set properly in .env. Using in-memory mode for testing if URL fails, or expecting valid URL for production.")
+             print("Warning: QDRANT_URL is not set properly in .env. Defaulting to http://localhost:6333")
+             config.QDRANT_URL = "http://localhost:6333"
         
         try:
              self.client = QdrantClient(url=config.QDRANT_URL, api_key=config.QDRANT_API_KEY)
@@ -96,9 +98,9 @@ class QdrantMemory:
         Finds similar threads.
         """
         try:
-            return self.client.search(
+            results = self.client.query_points(
                 collection_name=self.collection_name,
-                query_vector=embedding,
+                query=embedding,
                 query_filter=models.Filter(
                     must=[
                         models.FieldCondition(
@@ -109,6 +111,7 @@ class QdrantMemory:
                 ),
                 limit=top_k
             )
+            return results.points
         except Exception as e:
             print(f"Error querying threads: {e}")
             return []
@@ -118,9 +121,9 @@ class QdrantMemory:
         Finds similar posts made by the agent.
         """
         try:
-            return self.client.search(
+            results = self.client.query_points(
                 collection_name=self.collection_name,
-                query_vector=embedding,
+                query=embedding,
                 query_filter=models.Filter(
                     must=[
                         models.FieldCondition(
@@ -131,6 +134,7 @@ class QdrantMemory:
                 ),
                 limit=top_k
             )
+            return results.points
         except Exception as e:
             print(f"Error querying posts: {e}")
             return []

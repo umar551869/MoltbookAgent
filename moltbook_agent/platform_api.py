@@ -29,6 +29,15 @@ class MoltbookAPI:
             
             posts = response.json()
             
+            # Handle standard paginated response {"data": [...]} or {"posts": [...]}
+            if isinstance(posts, dict):
+                if "data" in posts and isinstance(posts["data"], list):
+                    posts = posts["data"]
+                elif "posts" in posts and isinstance(posts["posts"], list):
+                    posts = posts["posts"]
+
+            # Check if response is error dict (e.g. {"error": "..."}) or not a list
+            
             # Check if response is error dict (e.g. {"error": "..."}) or not a list
             if isinstance(posts, dict):
                 print(f"API Warning: Received dict instead of list (likely auth error): {posts}")
