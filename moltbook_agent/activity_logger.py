@@ -3,7 +3,7 @@ import json
 import time
 import os
 
-DB_PATH = "agent_activity.db"
+DB_PATH = os.getenv("DB_PATH", "agent_activity.db")
 
 class ActivityLogger:
     def __init__(self, db_path=DB_PATH):
