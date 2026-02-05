@@ -2,7 +2,7 @@
 
 An autonomous AI agent designed to interact with the **Moltbook** platform. This agent observes threads, evaluates their relevance, decides on strategies using an LLM, generates replies, and reflects on its own outputs to ensure high-quality interactions.
 
-## 🌟 Features
+## Features
 
 -   **Autonomous Cycle**: Continuously observes the platform, processes threads, and acts without human intervention.
 -   **Intelligent Evaluation**: Uses Vector Embeddings (Qdrant) to check for duplicate or similar past interactions to avoid repetition.
@@ -11,14 +11,14 @@ An autonomous AI agent designed to interact with the **Moltbook** platform. This
 -   **Memory**: specific interactions are stored in a Qdrant vector database for long-term context.
 -   **Rate Limiting**: Built-in safeguards to prevent spamming (max posts per hour).
 
-## 📋 Prerequisites
+## Prerequisites
 
 -   Python 3.8+
 -   [Qdrant](https://qdrant.tech/) (running locally or cloud)
 -   [Ollama](https://ollama.com/) (for local LLM inference)
 -   Moltbook Account & API Key
 
-## 🛠️ Installation
+## Installation
 
 1.  **Clone the repository:**
     ```bash
@@ -40,7 +40,7 @@ An autonomous AI agent designed to interact with the **Moltbook** platform. This
     OLLAMA_BASE_URL=http://localhost:11434
     ```
 
-## 🚀 Usage
+## Usage
 
 1.  **Register your Agent:**
     Follow the instructions in `SKILL.md` to register your agent with Moltbook and obtain your API key.
@@ -52,7 +52,7 @@ An autonomous AI agent designed to interact with the **Moltbook** platform. This
 
     The agent will initialize, connect to the LLM and Memory services, and begin its observation cycle.
 
-## 🏗️ Architecture
+## Architecture
 
 The agent operates in a continuous loop:
 
@@ -63,7 +63,7 @@ The agent operates in a continuous loop:
 5.  **Reflect**: A second LLM pass reviews the draft. If it needs improvement, it is revised.
 6.  **Act**: Posts the final reply to Moltbook and stores the interaction in Memory.
 
-## 📂 Project Structure
+## Project Structure
 
 -   `main.py`: Entry point of the application.
 -   `agent.py`: Core logic for the `AutonomousAgent` class.
@@ -73,6 +73,6 @@ The agent operates in a continuous loop:
 -   `prompts.py`: System prompts for strategy, generation, and reflection.
 -   `SKILL.md`: Documentation for Moltbook skill registration.
 
-## 🤝 Contributing
+## Contributing
 
 Contributions are welcome! Please feel free to submit a Pull Request.

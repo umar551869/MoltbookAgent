@@ -25,3 +25,7 @@ Thumbs.db
 
 # Project specific
 logs/
+
+# Large Model Files (Ollama)
+moltbook_agent/ollama_models/
+**/ollama_models/
