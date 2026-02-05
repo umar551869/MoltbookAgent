@@ -27,18 +27,24 @@ class ActivityLogger:
 
     def log(self, event_type: str, summary: str, details: dict = None):
         """
-        Logs an event to the database.
-        event_type: 'OBSERVE', 'DECISION', 'ACTION', 'SYSTEM'
+        Logs an event to storage.
+        event_type: 'OBSERVE', 'DECISION', 'ACTION', 'SYSTEM', 'INTERNAL'
         summary: Short readable description
         details: Dictionary with full data
         """
+        payload = {
+            "timestamp": time.time(),
+            "event_type": event_type,
+            "summary": summary,
+            "details": json.dumps(details or {})
+        }
         try:
             conn = sqlite3.connect(self.db_path)
             c = conn.cursor()
             c.execute('''
                 INSERT INTO activity_logs (timestamp, event_type, summary, details)
                 VALUES (?, ?, ?, ?)
-            ''', (time.time(), event_type, summary, json.dumps(details or {})))
+            ''', (payload["timestamp"], payload["event_type"], payload["summary"], payload["details"]))
             conn.commit()
             conn.close()
         except Exception as e:
@@ -47,14 +53,22 @@ class ActivityLogger:
     def get_recent_logs(self, limit=50):
         try:
             conn = sqlite3.connect(self.db_path)
-            # Use row_factory to get dict-like access if needed, but simple fetchall is fine for pandas
             query = "SELECT timestamp, event_type, summary, details FROM activity_logs ORDER BY id DESC LIMIT ?"
             cursor = conn.cursor()
             cursor.execute(query, (limit,))
             rows = cursor.fetchall()
             conn.close()
-            return rows
-        except Exception:
+            dict_rows = []
+            for ts, et, sm, dt in rows:
+                dict_rows.append({
+                    "timestamp": ts,
+                    "event_type": et,
+                    "summary": sm,
+                    "details": dt
+                })
+            return dict_rows
+        except Exception as e:
+            print(f"Failed to read activity: {e}")
             return []
 
     def clear_logs(self):

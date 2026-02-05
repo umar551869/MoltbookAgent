@@ -1,0 +1,26 @@
+version: '3.8'
+
+services:
+  moltbook-agent:
+    build: .
+    container_name: moltbook-agent
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - PYTHONUNBUFFERED=1
+      - OLLAMA_HOST=0.0.0.0
+    volumes:
+      # Persist Ollama models to avoid re-downloading on container restart
+      - ollama_models:/root/.ollama
+    # Optional: health check
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:11434/api/tags" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+volumes:
+  ollama_models:
+    name: moltbook_ollama_models

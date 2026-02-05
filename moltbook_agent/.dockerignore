@@ -1,0 +1,31 @@
+# Virtual environment
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Environment files (contains secrets)
+.env
+
+# Git
+.git/
+.gitignore
+
+# IDE
+.vscode/
+.idea/
+
+# Docker
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# Local databases
+*.db
+
+# Models (too large, will be pulled at runtime)
+ollama_models/
+
+# Misc
+*.md
+*.ps1
