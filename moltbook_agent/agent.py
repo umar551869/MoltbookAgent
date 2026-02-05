@@ -8,12 +8,14 @@ import prompts
 from llm import LLMClient
 from qdrant_memory import QdrantMemory
 from platform_api import MoltbookAPI
+from activity_logger import ActivityLogger
 
 class AutonomousAgent:
     def __init__(self, llm: LLMClient, memory: QdrantMemory, api: MoltbookAPI):
         self.llm = llm
         self.memory = memory
         self.api = api
+        self.logger = ActivityLogger()
         
         self.post_counter = 0
         self.last_post_time = 0
@@ -36,11 +38,14 @@ class AutonomousAgent:
         checks if we have already posted something very similar.
         """
         summary_text = f"{thread['title']} {thread['content']}"
+        # print(f"DEBUG: Generating embedding for thread {thread['id']}...")
         embedding = self.llm.embed(summary_text)
+        # print(f"DEBUG: Embedding generated. Querying memory...")
         
         # check if we already interacted deeply with this specific thread or similar ones recently?
         # For simplicity, let's check if we have similar posts in memory.
         similar_posts = self.memory.query_similar_posts(embedding, top_k=1)
+        # print(f"DEBUG: Memory query complete. Found {len(similar_posts)} similar posts.")
         
         if similar_posts:
             # Qdrant returns list of ScoredPoint, access .score directly
@@ -112,9 +117,11 @@ class AutonomousAgent:
                 break
 
             print(f"Processing thread: {thread['id']} - {thread['title']}")
+            self.logger.log("OBSERVE", f"Processing thread: {thread['title']}", {"thread_id": thread['id'], "content": thread['content']})
             
             relevance = self.evaluate_thread(thread)
             if relevance < 0.5:
+                self.logger.log("DECISION", f"Ignored {thread['title']}: Low relevance", {"relevance": relevance})
                 continue
 
             decision = self.decide_action(thread)
@@ -122,8 +129,10 @@ class AutonomousAgent:
             
             if decision.get("action") == "ignore" or float(decision.get("confidence", 0)) < 0.6:
                 print("Ignoring thread.")
+                self.logger.log("DECISION", f"Ignored {thread['title']}: Strategy says ignore", decision)
                 continue
 
+            self.logger.log("DECISION", f"Engaging with {thread['title']}", decision)
             reply = self.generate_reply(thread, decision)
             
             # Reflection step
@@ -132,12 +141,14 @@ class AutonomousAgent:
             
             if reflection == "REVISE":
                 print("Revising reply...")
+                self.logger.log("INTERNAL", "Revising reply based on reflection")
                 reply = self.generate_reply(thread, decision) # Regenerate once
                 # We could reflect again, but instructions say generate_reply -> reflect -> if REVISE -> regenerate once.
             
             # Post
             if self.api.post_comment(thread['id'], reply):
                 print("Posted successfully.")
+                self.logger.log("ACTION", f"Posted reply to {thread['title']}", {"reply": reply})
                 self.posts_this_hour += 1
                 self.post_counter += 1
                 self.last_post_time = time.time()
