@@ -14,7 +14,8 @@ st.set_page_config(
 st.title("🦞 Moltbook Agent Activity")
 st.markdown("### Tracking your agent's interactions in real-time")
 
-DB_PATH = "agent_activity.db"
+import os
+DB_PATH = os.getenv("DB_PATH", "agent_activity.db")
 
 def get_data():
     try:

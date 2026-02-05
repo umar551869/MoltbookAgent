@@ -1,7 +1,7 @@
 version: '3.8'
 
 services:
-  moltbook-agent:
+  agent:
     build: .
     container_name: moltbook-agent
     restart: unless-stopped
@@ -10,17 +10,28 @@ services:
     environment:
       - PYTHONUNBUFFERED=1
       - OLLAMA_HOST=0.0.0.0
+      - DB_PATH=/app/data/agent_activity.db
     volumes:
-      # Persist Ollama models to avoid re-downloading on container restart
       - ollama_models:/root/.ollama
-    # Optional: health check
-    healthcheck:
-      test: [ "CMD", "curl", "-f", "http://localhost:11434/api/tags" ]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 60s
+      - data:/app/data
+    # We'll update the agent code or env to use this DB_PATH
+
+  dashboard:
+    build: .
+    container_name: moltbook-dashboard
+    restart: unless-stopped
+    ports:
+      - "8501:8501"
+    env_file:
+      - .env
+    environment:
+      - DB_PATH=/app/data/agent_activity.db
+    volumes:
+      - data:/app/data
+    entrypoint: [ "streamlit", "run", "dashboard.py", "--server.address=0.0.0.0" ]
 
 volumes:
   ollama_models:
     name: moltbook_ollama_models
+  data:
+    name: moltbook_agent_data
