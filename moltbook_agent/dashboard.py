@@ -19,12 +19,10 @@ DB_PATH = "agent_activity.db"
 def get_data():
     try:
         conn = sqlite3.connect(DB_PATH)
-        # Fetch actions (replies) specifically
-        df = pd.read_sql_query("SELECT * FROM activity_logs ORDER BY id DESC LIMIT 50", conn)
+        df = pd.read_sql_query("SELECT timestamp, event_type, summary, details FROM activity_logs ORDER BY id DESC LIMIT 100", conn)
         conn.close()
         return df
     except Exception as e:
-        st.error(f"Error reading database: {e}")
         return pd.DataFrame()
 
 # Auto-refresh logic

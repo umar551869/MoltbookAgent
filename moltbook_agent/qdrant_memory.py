@@ -34,6 +34,23 @@ class QdrantMemory:
                     collection_name=self.collection_name,
                     vectors_config=models.VectorParams(size=768, distance=models.Distance.COSINE)
                 )
+                # Create payload index for namespace field (required for Qdrant Cloud filtering)
+                print("Creating payload index for 'namespace' field...")
+                self.client.create_payload_index(
+                    collection_name=self.collection_name,
+                    field_name="namespace",
+                    field_schema=models.PayloadSchemaType.KEYWORD
+                )
+            else:
+                # Ensure payload index exists for existing collections
+                try:
+                    self.client.create_payload_index(
+                        collection_name=self.collection_name,
+                        field_name="namespace",
+                        field_schema=models.PayloadSchemaType.KEYWORD
+                    )
+                except Exception:
+                    pass  # Index may already exist
         except Exception as e:
              print(f"Error checking/creating collection: {e}")
 
